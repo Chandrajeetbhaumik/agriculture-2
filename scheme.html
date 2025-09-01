@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agriculture Scheme Finder</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map { height: 400px; }
+    </style>
+</head>
+<body>
+    <h2>Select a Location to View Agriculture Schemes</h2>
+    <div id="map"></div>
+    <p><strong>Selected Location:</strong> <span id="location"></span></p>
+    <h3>Available Schemes:</h3>
+    <ul id="scheme-list"></ul>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        // Initialize the map and restrict to India
+        var map = L.map('map').setView([20.5937, 78.9629], 5);
+        
+        // Load OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Restrict map view to India's bounding box
+        var southWest = L.latLng(6.4627, 68.1097),
+            northEast = L.latLng(35.5133, 97.3956),
+            bounds = L.latLngBounds(southWest, northEast);
+        map.setMaxBounds(bounds);
+        map.on('drag', function () {
+            map.panInsideBounds(bounds, { animate: false });
+        });
+
+        // Add marker on click
+        map.on('click', function (e) {
+            let lat = e.latlng.lat.toFixed(4);
+            let lng = e.latlng.lng.toFixed(4);
+            document.getElementById('location').textContent = `Lat: ${lat}, Lng: ${lng}`;
+            fetchSchemes(lat, lng);
+        });
+
+        // Fetch schemes based on location
+       // Fetch schemes based on location
+function fetchSchemes(lat, lng) {
+    let schemes = {
+        'Andhra Pradesh': [
+            { name: 'YSR Rythu Bharosa', link: 'https://ysrrythubharosa.ap.gov.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'Arunachal Pradesh': [
+            { name: 'National Food Security Mission', link: 'https://nfsm.gov.in/' },
+            { name: 'Organic Farming Promotion Scheme', link: 'https://agricoop.nic.in/' }
+        ],
+        'Assam': [
+            { name: 'Mukhya Mantri Krishi Sa-Sajuli Yojana', link: 'https://diragri.assam.gov.in/' },
+            { name: 'PM Fasal Bima Yojana', link: 'https://pmfby.gov.in/' }
+        ],
+        'Bihar': [
+            { name: 'Bihar Rajya Fasal Sahayata Yojana', link: 'https://pacsonline.bih.nic.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'Chhattisgarh': [
+            { name: 'Rajiv Gandhi Kisan Nyay Yojana', link: 'https://rgkny.cg.nic.in/' },
+            { name: 'PM Fasal Bima Yojana', link: 'https://pmfby.gov.in/' }
+        ],
+        'Goa': [
+            { name: 'Soil Health Management Scheme', link: 'https://www.soilhealth.dac.gov.in/' },
+            { name: 'National Agriculture Development Scheme', link: 'https://rkvy.nic.in/' }
+        ],
+        'Gujarat': [
+            { name: 'Krushi Mahotsav Yojana', link: 'https://ikhedut.gujarat.gov.in/' },
+            { name: 'Mukhyamantri Pak Sangrah Yojana', link: 'https://agri.gujarat.gov.in/' }
+        ],
+        'Haryana': [
+            { name: 'Bhavantar Bharpai Yojana', link: 'https://fasalhry.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'Himachal Pradesh': [
+            { name: 'Mukhya Mantri Kisan Evam Khetihar Mazdoor Jeevan Suraksha Yojana', link: 'https://www.hpagriculture.com/' },
+            { name: 'PM Fasal Bima Yojana', link: 'https://pmfby.gov.in/' }
+        ],
+        'Jharkhand': [
+            { name: 'Jharkhand Rajya Fasal Rahat Yojana', link: 'https://jrfry.jharkhand.gov.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'Karnataka': [
+            { name: 'Krishi Bhagya Yojana', link: 'https://raitamitra.karnataka.gov.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'Kerala': [
+            { name: 'Karshaka Pension Scheme', link: 'https://keralaagriculture.gov.in/' },
+            { name: 'Vermi Composting Scheme', link: 'https://agricoop.nic.in/' }
+        ],
+        'Madhya Pradesh': [
+            { name: 'Krishak Bandhu Yojana', link: 'https://mpkrishi.mp.gov.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'Maharashtra': [
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' },
+            { name: 'Soil Health Card Scheme', link: 'https://www.soilhealth.dac.gov.in/' }
+        ],
+        'Manipur': [
+            { name: 'Organic Farming Development Scheme', link: 'https://agrimanipur.gov.in/' },
+            { name: 'PM Fasal Bima Yojana', link: 'https://pmfby.gov.in/' }
+        ],
+        'Meghalaya': [
+            { name: 'Integrated Horticulture Development Scheme', link: 'https://megagriculture.gov.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'Mizoram': [
+            { name: 'New Land Use Policy', link: 'https://nlup.mizoram.gov.in/' },
+            { name: 'PM Fasal Bima Yojana', link: 'https://pmfby.gov.in/' }
+        ],
+        'Nagaland': [
+            { name: 'Agro-Forestry Scheme', link: 'https://nagafarmer.nagaland.gov.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'Odisha': [
+            { name: 'KALIA Scheme', link: 'https://kalia.odisha.gov.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'Punjab': [
+            { name: 'National Food Security Mission', link: 'https://nfsm.gov.in/' },
+            { name: 'RKVY-Rashtriya Krishi Vikas Yojana', link: 'https://rkvy.nic.in/' }
+        ],
+        'Rajasthan': [
+            { name: 'Mukhyamantri Krishi Saathi Yojana', link: 'https://rajkisan.rajasthan.gov.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'Sikkim': [
+            { name: 'Organic Farming Mission', link: 'https://www.sikkimagrisnet.org/' },
+            { name: 'PM Fasal Bima Yojana', link: 'https://pmfby.gov.in/' }
+        ],
+        'Tamil Nadu': [
+            { name: 'Amma Bio-Fertilizers Scheme', link: 'https://www.tnagrisnet.tn.gov.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'Telangana': [
+            { name: 'Rythu Bandhu', link: 'https://rythubandhu.telangana.gov.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'Tripura': [
+            { name: 'Tripura Organic Farming Scheme', link: 'https://agri.tripura.gov.in/' },
+            { name: 'PM Fasal Bima Yojana', link: 'https://pmfby.gov.in/' }
+        ],
+        'Uttar Pradesh': [
+            { name: 'Kisan Samman Nidhi Yojana', link: 'https://upagripardarshi.gov.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'Uttarakhand': [
+            { name: 'Organic Farming Promotion Scheme', link: 'https://www.uk.gov.in/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ],
+        'West Bengal': [
+            { name: 'Krishak Bandhu Scheme', link: 'https://krishakbandhu.net/' },
+            { name: 'PM-KISAN', link: 'https://pmkisan.gov.in/' }
+        ]
+    };
+
+    let state = getStateFromCoordinates(lat, lng);
+    let schemeList = document.getElementById('scheme-list');
+    schemeList.innerHTML = '';
+
+    if (schemes[state]) {
+        schemes[state].forEach(scheme => {
+            let li = document.createElement('li');
+            let a = document.createElement('a');
+            a.href = scheme.link;
+            a.textContent = scheme.name;
+            a.target = '_blank'; // Open in a new tab
+            li.appendChild(a);
+            schemeList.appendChild(li);
+        });
+    } else {
+        schemeList.innerHTML = '<li>No schemes found for this location.</li>';
+    }
+}
+
+
+        // Placeholder function for state detection
+        function getStateFromCoordinates(lat, lng) {
+            if (lat > 18 && lat < 22 && lng > 72 && lng < 80) return 'Maharashtra';
+    if (lat > 29 && lat < 32 && lng > 74 && lng < 77) return 'Punjab';
+    if (lat > 12 && lat < 16 && lng > 75 && lng < 79) return 'Karnataka';
+    if (lat > 8 && lat < 12 && lng > 76 && lng < 78) return 'Kerala';
+    if (lat > 21 && lat < 27 && lng > 83 && lng < 88) return 'West Bengal';
+    if (lat > 25 && lat < 28 && lng > 78 && lng < 83) return 'Uttar Pradesh';
+    if (lat > 19 && lat < 24 && lng > 83 && lng < 87) return 'Jharkhand';
+    if (lat > 23 && lat < 27 && lng > 75 && lng < 79) return 'Madhya Pradesh';
+    if (lat > 26 && lat < 30 && lng > 74 && lng < 79) return 'Rajasthan';
+    if (lat > 26 && lat < 30 && lng > 80 && lng < 88) return 'Bihar';
+    if (lat > 10 && lat < 15 && lng > 76 && lng < 80) return 'Tamil Nadu';
+    if (lat > 26 && lat < 30 && lng > 88 && lng < 92) return 'Assam';
+    if (lat > 15 && lat < 20 && lng > 73 && lng < 78) return 'Goa';
+    if (lat > 22 && lat < 27 && lng > 72 && lng < 75) return 'Gujarat';
+    if (lat > 30 && lat < 35 && lng > 74 && lng < 79) return 'Jammu & Kashmir';
+    if (lat > 30 && lat < 35 && lng > 77 && lng < 80) return 'Himachal Pradesh';
+    if (lat > 28 && lat < 31 && lng > 76 && lng < 79) return 'Haryana';
+    if (lat > 19 && lat < 23 && lng > 78 && lng < 83) return 'Chhattisgarh';
+    if (lat > 15 && lat < 19 && lng > 78 && lng < 82) return 'Telangana';
+    if (lat > 17 && lat < 20 && lng > 79 && lng < 85) return 'Andhra Pradesh';
+    if (lat > 24 && lat < 27 && lng > 93 && lng < 96) return 'Nagaland';
+    if (lat > 24 && lat < 28 && lng > 91 && lng < 94) return 'Meghalaya';
+    if (lat > 23 && lat < 27 && lng > 92 && lng < 95) return 'Manipur';
+    if (lat > 22 && lat < 26 && lng > 92 && lng < 95) return 'Mizoram';
+    if (lat > 25 && lat < 28 && lng > 93 && lng < 96) return 'Arunachal Pradesh';
+    if (lat > 22 && lat < 26 && lng > 86 && lng < 90) return 'Tripura';
+    if (lat > 23 && lat < 27 && lng > 91 && lng < 94) return 'Sikkim';
+    if (lat > 22 && lat < 25 && lng > 86 && lng < 90) return 'Odisha';
+    if (lat > 27 && lat < 31 && lng > 78 && lng < 81) return 'Uttarakhand';
+    if (lat > 11 && lat < 12 && lng > 92 && lng < 94) return 'Andaman and Nicobar Islands';
+    if (lat > 10 && lat < 16 && lng > 72 && lng < 74) return 'Lakshadweep';
+            return 'Unknown';
+        }
+    </script>
+</body>
+</html>

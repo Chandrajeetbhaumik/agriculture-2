@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crop Division</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f8ff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            width: 70%;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        h1 {
+            color: #2e7d32;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        p {
+            font-size: 18px;
+            color: #444;
+            margin-bottom: 20px;
+        }
+        .chart-container, .table-container {
+            width: 80%;
+            margin-top: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #2e7d32;
+            color: white;
+        }
+        @media (max-width: 768px) {
+            .container {
+                width: 90%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="google_translate_element"></div>
+    <script>
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+        }
+    </script>
+    
+    <div class="container">
+        <h1>Select Crop Category</h1>
+        <p>Choose a category to proceed with buying or selling crops.</p>
+        <a href="home.html">Go to back Page</a>
+    </div>
+    
+    <div class="chart-container">
+        <h2>Real-Time Crop Market Prices</h2>
+        <canvas id="cropChart"></canvas>
+    </div>
+    
+    <div class="table-container">
+        <h2>Crop Price List</h2>
+        <table id="cropTable">
+            <tr>
+                <th>Crop Name</th>
+                <th>Market Price (INR per Quintal)</th>
+                <th>International Price (USD per Quintal)</th>
+            </tr>
+        </table>
+    </div>
+    
+    <script>
+        var cropNames = ['Wheat', 'Rice', 'Maize', 'Sugarcane', 'Cotton', 'Pulses', 'Barley', 'Millets', 'Groundnut', 'Soybean', 'Mustard', 'Tea', 'Coffee', 'Jute', 'Turmeric', 'Black Pepper', 'Cardamom', 'Banana', 'Mango', 'Apple', 'Grapes', 'Tomato', 'Onion', 'Potato', 'Coriander', 'Garlic', 'Ginger', 'Peas', 'Cabbage', 'Cauliflower', 'Brinjal', 'Lady Finger', 'Carrot', 'Radish', 'Spinach', 'Pumpkin', 'Chilli', 'Pomegranate', 'Guava', 'Papaya', 'Pineapple', 'Watermelon', 'Muskmelon', 'Lemon', 'Coconut', 'Arecanut', 'Cashew', 'Betel Leaf', 'Sesame', 'Sunflower', 'Linseed', 'Castor', 'Safflower', 'Tobacco', 'Barley', 'Ragi', 'Sorghum', 'Pearl Millet', 'Finger Millet', 'Horse Gram', 'Black Gram', 'Green Gram', 'Red Gram', 'Chickpeas', 'Lentils', 'Soybean', 'Mustard', 'Flaxseed', 'Sesame', 'Palm Oil', 'Date Palm', 'Rubber', 'Cotton', 'Mulberry', 'Silk', 'Bamboo', 'Eucalyptus', 'Mahogany', 'Teak', 'Rosewood', 'Sandalwood', 'Aloe Vera', 'Neem', 'Tulsi', 'Ashwagandha', 'Stevia', 'Moringa', 'Saffron', 'Vanilla', 'Nutmeg', 'Clove', 'Fennel', 'Fenugreek', 'Oregano', 'Thyme', 'Basil', 'Dill', 'Parsley', 'Bay Leaf', 'Star Anise', 'Cinnamon', 'Licorice'];
+        
+        var cropPrices = Array(100).fill().map(() => Math.floor(Math.random() * (12000 - 500 + 1)) + 500);
+        var internationalPrices = cropPrices.map(price => (price / 83).toFixed(2)); // Assuming 1 USD = 83 INR
+        
+        var ctx = document.getElementById('cropChart').getContext('2d');
+        var cropChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: cropNames,
+                datasets: [{
+                    label: 'Market Price (INR per Quintal)',
+                    data: cropPrices,
+                    backgroundColor: Array(100).fill().map(() => `rgb(${Math.random()*255}, ${Math.random()*255}, ${Math.random()*255})`),
+                    borderColor: '#000',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        var table = document.getElementById("cropTable");
+        for (var i = 0; i < cropNames.length; i++) {
+            var row = table.insertRow();
+            var cell1 = row.insertCell(0);
+            var cell2 = row.insertCell(1);
+            var cell3 = row.insertCell(2);
+            cell1.innerHTML = cropNames[i];
+            cell2.innerHTML = cropPrices[i] + ' INR';
+            cell3.innerHTML = internationalPrices[i] + ' USD';
+        }
+    </script>
+</body>
+</html>
+

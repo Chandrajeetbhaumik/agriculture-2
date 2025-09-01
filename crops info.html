@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agriculture Scheme Finder</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map { height: 400px; }
+    </style>
+</head>
+<body>
+    <h2>Select a Location to View Crops Information</h2>
+    <div id="map"></div>
+    <p><strong>Selected Location:</strong> <span id="location"></span></p>
+    <h3>Crops:</h3>
+    <ul id="crops-info-list"></ul>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        var map = L.map('map').setView([20.5937, 78.9629], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        var states = [
+            { name: "Andhra Pradesh", latMin: 12, latMax: 19, lngMin: 76, lngMax: 85, crops: ["Rice", "Maize", "Pulses", "Groundnut"] },
+            { name: "Arunachal Pradesh", latMin: 26, latMax: 29, lngMin: 91, lngMax: 97, crops: ["Rice", "Maize", "Millets", "Ginger"] },
+            { name: "Assam", latMin: 24, latMax: 28, lngMin: 89, lngMax: 96, crops: ["Tea", "Rice", "Jute", "Mustard"] },
+            { name: "Bihar", latMin: 24, latMax: 27, lngMin: 83, lngMax: 88, crops: ["Wheat", "Maize", "Pulses", "Sugarcane"] },
+            { name: "Chhattisgarh", latMin: 18, latMax: 24, lngMin: 80, lngMax: 85, crops: ["Rice", "Wheat", "Maize", "Soybean"] },
+            { name: "Goa", latMin: 14, latMax: 16, lngMin: 73, lngMax: 75, crops: ["Cashew", "Coconut", "Paddy", "Ragi"] },
+            { name: "Gujarat", latMin: 20, latMax: 24, lngMin: 68, lngMax: 74, crops: ["Cotton", "Groundnut", "Bajra", "Wheat"] },
+            { name: "Haryana", latMin: 27, latMax: 30, lngMin: 74, lngMax: 77, crops: ["Wheat", "Rice", "Sugarcane", "Bajra"] },
+            { name: "Himachal Pradesh", latMin: 30, latMax: 33, lngMin: 75, lngMax: 79, crops: ["Apples", "Barley", "Maize", "Wheat"] },
+            { name: "Jharkhand", latMin: 22, latMax: 25, lngMin: 83, lngMax: 87, crops: ["Rice", "Wheat", "Pulses", "Oilseeds"] },
+            { name: "Karnataka", latMin: 11, latMax: 18, lngMin: 74, lngMax: 78, crops: ["Ragi", "Sugarcane", "Paddy", "Groundnut"] },
+            { name: "Kerala", latMin: 8, latMax: 13, lngMin: 75, lngMax: 78, crops: ["Coconut", "Rubber", "Tea", "Coffee"] },
+            { name: "Madhya Pradesh", latMin: 21, latMax: 27, lngMin: 74, lngMax: 82, crops: ["Wheat", "Soybean", "Pulses", "Rice"] },
+            { name: "Maharashtra", latMin: 15, latMax: 22, lngMin: 72, lngMax: 81, crops: ["Sugarcane", "Cotton", "Pulses", "Wheat"] },
+            { name: "Manipur", latMin: 23, latMax: 26, lngMin: 93, lngMax: 95, crops: ["Rice", "Maize", "Pineapple", "Orange"] },
+            { name: "Meghalaya", latMin: 25, latMax: 27, lngMin: 89, lngMax: 92, crops: ["Potato", "Rice", "Orange", "Ginger"] },
+            { name: "Mizoram", latMin: 21, latMax: 25, lngMin: 91, lngMax: 94, crops: ["Rice", "Maize", "Banana", "Pineapple"] },
+            { name: "Nagaland", latMin: 25, latMax: 27, lngMin: 93, lngMax: 95, crops: ["Rice", "Maize", "Pulses", "Millets"] },
+            { name: "Odisha", latMin: 18, latMax: 22, lngMin: 81, lngMax: 87, crops: ["Rice", "Pulses", "Coconut", "Groundnut"] },
+            { name: "Punjab", latMin: 29, latMax: 32, lngMin: 73, lngMax: 76, crops: ["Wheat", "Rice", "Maize", "Sugarcane"] },
+            { name: "Rajasthan", latMin: 23, latMax: 30, lngMin: 69, lngMax: 77, crops: ["Bajra", "Wheat", "Mustard", "Pulses"] },
+            { name: "Sikkim", latMin: 27, latMax: 29, lngMin: 88, lngMax: 89, crops: ["Cardamom", "Oranges", "Maize", "Rice"] },
+            { name: "Tamil Nadu", latMin: 8, latMax: 13, lngMin: 77, lngMax: 80, crops: ["Rice", "Sugarcane", "Groundnut", "Coconut"] },
+            { name: "Telangana", latMin: 15, latMax: 19, lngMin: 77, lngMax: 80, crops: ["Rice", "Maize", "Cotton", "Groundnut"] },
+            { name: "Tripura", latMin: 22, latMax: 25, lngMin: 91, lngMax: 93, crops: ["Rice", "Rubber", "Pineapple", "Tea"] },
+            { name: "Uttar Pradesh", latMin: 24, latMax: 30, lngMin: 77, lngMax: 84, crops: ["Wheat", "Sugarcane", "Pulses", "Rice"] },
+            { name: "Uttarakhand", latMin: 29, latMax: 32, lngMin: 78, lngMax: 81, crops: ["Apples", "Tea", "Rice", "Wheat"] },
+            { name: "West Bengal", latMin: 21, latMax: 27, lngMin: 85, lngMax: 89, crops: ["Rice", "Jute", "Tea", "Potato"] }
+        ];
+
+        function getStateByLatLng(lat, lng) {
+            return states.find(state => lat >= state.latMin && lat <= state.latMax && lng >= state.lngMin && lng <= state.lngMax);
+        }
+
+        map.on('click', function(e) {
+            var lat = e.latlng.lat.toFixed(4);
+            var lng = e.latlng.lng.toFixed(4);
+            document.getElementById('location').textContent = `Latitude: ${lat}, Longitude: ${lng}`;
+
+            var state = getStateByLatLng(parseFloat(lat), parseFloat(lng));
+            var cropsList = document.getElementById('crops-info-list');
+            cropsList.innerHTML = "";
+            
+            if (state) {
+                state.crops.forEach(crop => {
+                    var li = document.createElement('li');
+                    li.textContent = crop;
+                    cropsList.appendChild(li);
+                });
+            } else {
+                cropsList.innerHTML = "<li>No crop data available for this location</li>";
+            }
+        });
+    </script>
+</body>
+</html>

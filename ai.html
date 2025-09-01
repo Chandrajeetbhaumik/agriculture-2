@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agriculture Recommender</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 50%;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        }
+        input, select, button {
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #recommendations {
+            margin-top: 20px;
+            padding: 10px;
+            background: #e9f5e9;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>AI Agriculture Recommender</h2>
+        
+        <label for="soil">Soil Type:</label>
+        <select id="soil">
+            <option value="clay">Clay</option>
+            <option value="sandy">Sandy</option>
+            <option value="loamy">Loamy</option>
+            <option value="silty">Silty</option>
+        </select>
+
+        <label for="climate">Climate Condition:</label>
+        <select id="climate">
+            <option value="tropical">Tropical</option>
+            <option value="dry">Dry</option>
+            <option value="temperate">Temperate</option>
+            <option value="polar">Polar</option>
+        </select>
+
+        <label for="water">Water Availability:</label>
+        <select id="water">
+            <option value="low">Low</option>
+            <option value="moderate">Moderate</option>
+            <option value="high">High</option>
+        </select>
+
+        <label for="fertilizer">Fertilizer Type:</label>
+        <select id="fertilizer">
+            <option value="organic">Organic</option>
+            <option value="chemical">Chemical</option>
+            <option value="mixed">Mixed</option>
+        </select>
+
+        <label for="weather">Current Weather (°C):</label>
+        <input type="number" id="weather" placeholder="Enter temperature">
+
+        <button onclick="getRecommendation()">Get Recommendation</button>
+        
+
+        <div id="recommendations">
+            <h3>Recommended Crop:</h3>
+            <p id="crop_result">---</p>
+            <h3>Recommended Fertilizer:</h3>
+            <p id="fertilizer_result">---</p>
+            <h3>Additional Advice:</h3>
+            <p id="advice_result">---</p>
+        </div>
+    </div>
+
+    <script>
+        // Speech Recognition and Speech Synthesis
+        let recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        let synth = window.speechSynthesis;
+
+        // Function to start voice input
+        function startVoiceInput() {
+            recognition.start();
+        }
+
+        recognition.onresult = function(event) {
+            const spokenText = event.results[0][0].transcript;
+            document.getElementById("weather").value = spokenText;  // assuming temperature input
+
+            // Automatically trigger recommendation after input
+            if (spokenText) {
+                getRecommendation();
+            } else {
+                alert("No valid input received. Please try again.");
+            }
+        }
+
+        // Function to speak the recommendation out loud
+        function speak(text) {
+            let utterance = new SpeechSynthesisUtterance(text);
+            synth.speak(utterance);
+        }
+
+        function getRecommendation() {
+            let soil = document.getElementById("soil").value;
+            let climate = document.getElementById("climate").value;
+            let water = document.getElementById("water").value;
+            let fertilizer = document.getElementById("fertilizer").value;
+            let weather = parseFloat(document.getElementById("weather").value);
+            
+            let crop_data = {
+                "loamy-tropical-high": ["Rice", "Sugarcane", "Banana", "Coconut", "Papaya", "Pineapple", "Mango", "Cocoa", "Areca Nut", "Black Pepper"],
+                "sandy-dry-low": ["Millets", "Cactus", "Date Palm", "Groundnut", "Guar", "Sorghum", "Cotton", "Aloe Vera", "Sesame", "Bajra"],
+                "clay-temperate-moderate": ["Wheat", "Barley", "Corn", "Soybean", "Lentils", "Mustard", "Peas", "Oats", "Chickpeas", "Sunflower"],
+                "silty-tropical-moderate": ["Jute", "Sugar Beet", "Turmeric", "Ginger", "Sweet Potato", "Taro", "Banana", "Cassava", "Coffee", "Vanilla"],
+                "clay-dry-low": ["Pearl Millet", "Pulses", "Castor", "Opium Poppy", "Quinoa", "Olive", "Fennel", "Chia", "Agave", "Safflower"]
+            };
+            
+            let temp_crops = {
+                "below 10": ["Barley", "Rye", "Oats", "Brussels Sprouts", "Cabbage"],
+                "10-20": ["Carrots", "Peas", "Spinach", "Broccoli", "Lettuce"],
+                "20-30": ["Corn", "Tomatoes", "Peppers", "Soybean", "Cotton"],
+                "above 30": ["Sugarcane", "Sorghum", "Millets", "Banana", "Coconut"]
+            };
+            
+            let key = soil + "-" + climate + "-" + water;
+            let crop_result = crop_data[key] ? crop_data[key].join(", ") : "Custom Analysis Required";
+            
+            let temp_result = weather < 10 ? temp_crops["below 10"].join(", ") : 
+                              (weather >= 10 && weather < 20 ? temp_crops["10-20"].join(", ") :
+                              (weather >= 20 && weather < 30 ? temp_crops["20-30"].join(", ") : temp_crops["above 30"].join(", ")));
+            
+            let fertilizer_result = fertilizer === "organic" ? "Compost, Manure, Bio-fertilizers" : (fertilizer === "chemical" ? "Urea, DAP, NPK" : "Combination of Organic and Chemical Fertilizers");
+            
+            let advice_result = `Recommended crops for this temperature: ${temp_result}`;
+            
+            document.getElementById("crop_result").innerText = crop_result;
+            document.getElementById("fertilizer_result").innerText = fertilizer_result;
+            document.getElementById("advice_result").innerText = advice_result;
+
+            // Speak the recommendation
+            speak(`Recommended crop: ${crop_result}. Recommended fertilizer: ${fertilizer_result}. Additional advice: ${advice_result}`);
+        }
+    </script>
+    <a href="home.html">Go to back Home Page</a>
+</body>
+</html>
+
+
+
